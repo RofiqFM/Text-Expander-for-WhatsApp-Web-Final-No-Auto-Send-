@@ -1,0 +1,56 @@
+// ==UserScript==
+// @name         Text Expander for WhatsApp Web Final Powered by Rofiq (No Auto Send)
+// @namespace    https://github.com/RofiqFM/Text-Expander-for-WhatsApp-Web-Final-No-Auto-Send
+// @version      0.7
+// @description  Text Expander for WhatsApp Web (Insert Teks Saja)
+// @author       RofiqFM
+// @match        https://web.whatsapp.com/*
+// @require      https://code.jquery.com/jquery-3.6.0.min.js
+// @grant        none
+// ==/UserScript==
+
+(function() {
+    'use strict';
+    let textlist = [
+        { text: "text1", expand: "Message1" },
+        { text: "text2", expand: "Message2" },
+        { text: "text3", expand: "Message3" },
+        { text: "text4", expand: "Message4" },
+    ];
+
+    setInterval(function() {
+        if ($('#ctr').length < 1 && $("footer").length > 0) {
+            addReplyBtn();
+        }
+    }, 1000);
+
+    function addReplyBtn() {
+        $("footer").prepend('<div style="padding:8px 10px; border-bottom: 1px solid var(--border-stronger); display: flex; flex-wrap: wrap; gap: 5px; background-color: var(--panel-header-background);" id="ctr"></div>');
+        $.each(textlist, function(key, value) {
+            $('#ctr').append('<button class="rbtn" style="color :#fff; background: #08c65b; border: none; border-radius:6px; font-size: 13px; cursor: pointer; padding: 6px 12px; font-weight: 500;" title="' + value.expand + '">' + value.text + '</button>');
+        });
+    }
+
+    $(document).on('click', '.rbtn', function(e) {
+        e.preventDefault();
+        let textToInsert = $(this).attr('title');
+        let inputBox = document.querySelector('footer div[contenteditable="true"]');
+
+        if (inputBox) {
+            inputBox.focus();
+            let currentContent = inputBox.innerText || "";
+            let range = document.createRange();
+            let sel = window.getSelection();
+            range.selectNodeContents(inputBox);
+            range.collapse(false);
+            sel.removeAllRanges();
+            sel.addRange(range);
+            if (currentContent.length > 0 && !currentContent.endsWith(" ")) {
+                document.execCommand('insertText', false, " ");
+            }
+            document.execCommand('insertText', false, textToInsert);
+            inputBox.dispatchEvent(new Event('input', { bubbles: true }));
+
+        }
+    });
+})();
